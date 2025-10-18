@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us - Villa Agency{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="max-width: 800px; margin: 0 auto;">
+        <h1 style="margin-bottom: 0.5rem; color: #2c3e50;">Contact Us</h1>
+        <p style="color: #7f8c8d; margin-bottom: 2rem;">Get in touch with our team for any inquiries</p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">
+            <!-- Contact Form -->
+            <div>
+                <div style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <h3 style="margin-bottom: 1.5rem; color: #2c3e50;">Send us a Message</h3>
+                    
+                    {% if property %}
+                    <div style="background: #e8f4fd; padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem; border-left: 4px solid #3498db;">
+                        <p style="margin: 0; color: #2c3e50; font-size: 0.9rem;">
+                            <strong>Inquiring about:</strong> {{ property.title }}
+                        </p>
+                    </div>
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if property %}
+                        <input type="hidden" name="property" value="{{ property.id }}">
+                        {% endif %}
+
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold; color: #2c3e50;">
+                                Full Name *
+                            </label>
+                            <input type="text" name="name" required 
+                                   style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;"
+                                   value="{% if user.is_authenticated %}{{ user.get_full_name }}{% endif %}">
+                        </div>
+
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold; color: #2c3e50;">
+                                Email Address *
+                            </label>
+                            <input type="email" name="email" required 
+                                   style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;"
+                                   value="{% if user.is_authenticated %}{{ user.email }}{% endif %}">
+                        </div>
+
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold; color: #2c3e50;">
+                                Phone Number
+                            </label>
+                            <input type="tel" name="phone" 
+                                   style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;"
+                                   value="{% if user.is_authenticated and user.profile.phone_number %}{{ user.profile.phone_number }}{% endif %}">
+                        </div>
+
+                        <div style="margin-bottom: 1rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold; color: #2c3e50;">
+                                Subject *
+                            </label>
+                            <input type="text" name="subject" required 
+                                   style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;"
+                                   placeholder="What is this regarding?">
+                        </div>
+
+                        <div style="margin-bottom: 1.5rem;">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold; color: #2c3e50;">
+                                Message *
+                            </label>
+                            <textarea name="message" rows="6" required 
+                                      style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; resize: vertical;"
+                                      placeholder="Please provide details about your inquiry..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            Send Message
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Contact Information -->
+            <div>
+                <div style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+                    <h3 style="margin-bottom: 1.5rem; color: #2c3e50;">Get in Touch</h3>
+                    
+                    <div style="space-y: 1.5rem;">
+                        <div style="display: flex; align-items: start; gap: 1rem;">
+                            <div style="width: 40px; height: 40px; background: #3498db; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0;">
+                                
+                            </div>
+                            <div>
+                                <h4 style="margin-bottom: 0.25rem; color: #2c3e50;">Email</h4>
+                                <p style="color: #7f8c8d; margin: 0;">info@villaagency.com</p>
+                                <p style="color: #7f8c8d; margin: 0; font-size: 0.9rem;">We'll respond within 24 hours</p>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; align-items: start; gap: 1rem;">
+                            <div style="width: 40px; height: 40px; background: #27ae60; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0;">
+                                
+                            </div>
+                            <div>
+                                <h4 style="margin-bottom: 0.25rem; color: #2c3e50;">Phone</h4>
+                                <p style="color: #7f8c8d; margin: 0;">+254 700 000 000</p>
+                                <p style="color: #7f8c8d; margin: 0; font-size: 0.9rem;">Mon-Fri from 8am to 6pm</p>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; align-items: start; gap: 1rem;">
+                            <div style="width: 40px; height: 40px; background: #e74c3c; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0;">
+                                
+                            </div>
+                            <div>
+                                <h4 style="margin-bottom: 0.25rem; color: #2c3e50;">Office</h4>
+                                <p style="color: #7f8c8d; margin: 0;">123 Villa Avenue</p>
+                                <p style="color: #7f8c8d; margin: 0;">Nairobi, Kenya</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ -->
+                <div style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                    <h3 style="margin-bottom: 1.5rem; color: #2c3e50;">Quick Help</h3>
+                    
+                    <div style="space-y: 1rem;">
+                        <div>
+                            <h4 style="color: #2c3e50; font-size: 1rem; margin-bottom: 0.5rem;">How do I book a property?</h4>
+                            <p style="color: #7f8c8d; font-size: 0.9rem; margin: 0;">
+                                Browse our properties, select your dates, and complete the booking form. Payment can be made via M-Pesa.
+                            </p>
+                        </div>
+                        
+                        <div>
+                            <h4 style="color: #2c3e50; font-size: 1rem; margin-bottom: 0.5rem;">What's the cancellation policy?</h4>
+                            <p style="color: #7f8c8d; font-size: 0.9rem; margin: 0;">
+                                Cancellations made 48 hours before check-in receive a full refund. Later cancellations may incur fees.
+                            </p>
+                        </div>
+                        
+                        <div>
+                            <h4 style="color: #2c3e50; font-size: 1rem; margin-bottom: 0.5rem;">Are utilities included?</h4>
+                            <p style="color: #7f8c8d; font-size: 0.9rem; margin: 0;">
+                                Yes, all utilities (water, electricity, WiFi) are included in the rental price unless specified otherwise.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

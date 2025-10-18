@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Review {{ property.title }} - Villa Agency{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="max-width: 600px; margin: 0 auto;">
+        <!-- Breadcrumb -->
+        <div style="margin-bottom: 2rem;">
+            <a href="{% url 'property_detail' property.id %}" style="color: #3498db; text-decoration: none;">← Back to Property</a>
+        </div>
+
+        <div style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <h1 style="margin-bottom: 0.5rem; color: #2c3e50;">Write a Review</h1>
+            <p style="color: #7f8c8d; margin-bottom: 2rem;">Share your experience at {{ property.title }}</p>
+
+            <!-- Property Summary -->
+            <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                <div style="display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: start;">
+                    {% if property.get_primary_image %}
+                    <div style="width: 80px; height: 60px; background: #eee; border-radius: 4px; overflow: hidden;">
+                        <img src="{{ property.get_primary_image.url }}" alt="{{ property.title }}" 
+                             style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    {% endif %}
+                    <div>
+                        <h4 style="margin-bottom: 0.25rem; color: #2c3e50;">{{ property.title }}</h4>
+                        <p style="color: #7f8c8d; margin: 0; font-size: 0.9rem;">
+                            {{ property.city }}, {{ property.country.name }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Review Form -->
+            <form method="post">
+                {% csrf_token %}
+                
+                <!-- Rating -->
+                <div style="margin-bottom: 2rem;">
+                    <label style="display: block; margin-bottom: 1rem; font-weight: bold; color: #2c3e50;">
+                        Overall Rating *
+                    </label>
+                    <div style="display: flex; gap: 0.5rem; justify-content: center; margin-bottom: 1rem;">
+                        {% for i in "12345" %}
+                        <label style="cursor: pointer;">
+                            <input type="radio" name="rating" value="{{ forloop.counter }}" required 
+                                   style="display: none;">
+                            <span style="font-size: 2rem; color: #ddd; transition: color 0.3s;" 
+                                  onmouseover="this.style.color='#f39c12'" 
+                                  onmouseout="this.style.color='#ddd'"
+                                  onclick="setRating({{ forloop.counter }})">★</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                    <div id="rating-text" style="text-align: center; color: #7f8c8d; font-size: 0.9rem;">
+                        Click to rate
+                    </div>
+                </div>
+
+                <!-- Comment -->
+                <div style="margin-bottom: 2rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: bold; color: #2c3e50;">
+                        Your Review *
+                    </label>
+                    <textarea name="comment" rows="6" required 
+                              style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; resize: vertical;"
+                              placeholder="Share your experience... What did you like about the property? Any suggestions for improvement?"></textarea>
+                </div>
+
+                <!-- Help Text -->
+                <div style="background: #e8f4fd; padding: 1rem; border-radius: 4px; margin-bottom: 2rem; border-left: 4px solid #3498db;">
+                    <p style="color: #2c3e50; margin: 0; font-size: 0.9rem;">
+                        <strong>Note:</strong> Your review will be visible to other users after approval by our team. 
+                        Please be honest and constructive in your feedback.
+                    </p>
+                </div>
+
+                <!-- Submit Button -->
+                <div style="display: flex; gap: 1rem;">
+                    <button type="submit" class="btn btn-success" style="flex: 2;">
+                        Submit Review
+                    </button>
+                    <a href="{% url 'property_detail' property.id %}" class="btn btn-secondary" style="flex: 1;">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentRating = 0;
+
+function setRating(rating) {
+    currentRating = rating;
+    
+    // Update stars
+    const stars = document.querySelectorAll('input[name="rating"] + span');
+    stars.forEach((star, index) => {
+        if (index < rating) {
+            star.style.color = '#f39c12';
+        } else {
+            star.style.color = '#ddd';
+        }
+    });
+    
+    // Update rating text
+    const ratingText = document.getElementById('rating-text');
+    const ratings = {
+        1: 'Poor - Very disappointed',
+        2: 'Fair - Some issues',
+        3: 'Good - Met expectations',
+        4: 'Very Good - Above expectations',
+        5: 'Excellent - Exceptional experience'
+    };
+    ratingText.textContent = ratings[rating] || 'Click to rate';
+}
+
+// Add click handlers to stars
+document.querySelectorAll('input[name="rating"]').forEach((radio, index) => {
+    radio.addEventListener('change', function() {
+        setRating(index + 1);
+    });
+});
+</script>
+{% endblock %}

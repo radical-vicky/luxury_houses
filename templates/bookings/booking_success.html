@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Booking Confirmed - Villa Agency{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="max-width: 600px; margin: 0 auto; text-align: center;">
+        <div style="background: white; padding: 3rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <!-- Success Icon -->
+            <div style="width: 80px; height: 80px; background: #27ae60; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem; font-size: 2rem;">
+                ✓
+            </div>
+
+            <h1 style="margin-bottom: 1rem; color: #2c3e50;">Booking Confirmed!</h1>
+            <p style="color: #7f8c8d; margin-bottom: 2rem; font-size: 1.1rem;">
+                Your booking has been created successfully. Please complete the payment to secure your reservation.
+            </p>
+
+            <!-- Booking Details -->
+            <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; text-align: left;">
+                <h3 style="margin-bottom: 1rem; color: #2c3e50;">Booking Details</h3>
+                <div style="space-y: 0.75rem;">
+                    <div style="display: flex; justify-content: between;">
+                        <span style="color: #7f8c8d;">Property:</span>
+                        <span style="font-weight: bold;">{{ booking.property.title }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: between;">
+                        <span style="color: #7f8c8d;">Booking ID:</span>
+                        <span style="font-family: monospace; font-weight: bold;">{{ booking.id }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: between;">
+                        <span style="color: #7f8c8d;">Dates:</span>
+                        <span>{{ booking.start_date }} to {{ booking.end_date }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: between;">
+                        <span style="color: #7f8c8d;">Duration:</span>
+                        <span>{{ booking.duration_days }} night{{ booking.duration_days|pluralize }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: between; border-top: 1px solid #ddd; padding-top: 0.75rem; margin-top: 0.75rem;">
+                        <span style="color: #2c3e50; font-weight: bold;">Total Amount:</span>
+                        <span style="color: #27ae60; font-weight: bold; font-size: 1.1rem;">KSh {{ booking.total_amount }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <a href="{% url 'initiate_mpesa_payment' booking.id %}" class="btn btn-success">
+                    💰 Pay with M-Pesa
+                </a>
+                <a href="{% url 'user_bookings' %}" class="btn btn-primary">
+                    📋 View My Bookings
+                </a>
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <a href="{% url 'property_list' %}" class="btn btn-secondary">
+                    🏠 Browse More Properties
+                </a>
+            </div>
+
+            <!-- Help Text -->
+            <div style="margin-top: 2rem; padding: 1rem; background: #e8f4fd; border-radius: 4px; border-left: 4px solid #3498db;">
+                <p style="color: #2c3e50; margin: 0; font-size: 0.9rem;">
+                    <strong>Note:</strong> Your booking will be confirmed once payment is received. 
+                    You have 24 hours to complete the payment.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

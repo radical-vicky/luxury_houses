@@ -1,0 +1,212 @@
+<!-- In payments/initiate_payment.html - temporary fix -->
+{% extends 'base.html' %}
+
+{% block title %}Payment - Booking #{{ booking.id }} - Villa Agency{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div style="max-width: 600px; margin: 0 auto;">
+        <!-- Breadcrumb - Temporary fix using JavaScript -->
+        <div style="margin-bottom: 2rem;">
+            <a href="#" onclick="history.back(); return false;" style="color: #3498db; text-decoration: none;">← Back to Booking</a>
+        </div>
+
+        <div style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <h1 style="margin-bottom: 0.5rem; color: #2c3e50;">Complete Payment</h1>
+            <p style="color: #7f8c8d; margin-bottom: 2rem;">Secure your booking with M-Pesa payment</p>
+
+            <!-- Display Messages -->
+            {% if messages %}
+            <div style="margin-bottom: 2rem;">
+                {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}" 
+                     style="padding: 1rem; border-radius: 4px; margin-bottom: 1rem;">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <!-- Booking Summary -->
+            <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+                <h3 style="margin-bottom: 1rem; color: #2c3e50;">Booking Summary</h3>
+                <div style="display: grid; gap: 0.75rem;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #7f8c8d;">Property:</span>
+                        <span style="font-weight: bold;">{{ booking.property.title }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #7f8c8d;">Booking ID:</span>
+                        <span style="font-family: monospace;">#{{ booking.id }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: #7f8c8d;">Dates:</span>
+                        <span>{{ booking.start_date }} to {{ booking.end_date }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; border-top: 1px solid #ddd; padding-top: 0.75rem; margin-top: 0.75rem;">
+                        <span style="color: #2c3e50; font-weight: bold;">Total Amount:</span>
+                        <span style="color: #27ae60; font-weight: bold; font-size: 1.2rem;">KSh {{ booking.total_amount }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Form -->
+            <form method="post">
+                {% csrf_token %}
+                
+                <div style="margin-bottom: 2rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: bold; color: #2c3e50;">
+                        M-Pesa Phone Number *
+                    </label>
+                    <input type="tel" name="phone_number" required 
+                           style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;"
+                           placeholder="e.g., 0712345678"
+                           pattern="[0-9]{10,12}"
+                           title="Enter 10-digit phone number (0712345678) or 12-digit (254712345678)"
+                           value="{% if user.profile.phone_number %}{{ user.profile.phone_number }}{% endif %}">
+                    <p style="color: #7f8c8d; font-size: 0.9rem; margin-top: 0.5rem;">
+                        Enter your M-Pesa registered phone number (format: 0712345678 or 254712345678)
+                    </p>
+                </div>
+
+                <!-- Test Phone Numbers Info -->
+                <div style="background: #d1ecf1; padding: 1rem; border-radius: 4px; margin-bottom: 2rem; border-left: 4px solid #17a2b8;">
+                    <h5 style="color: #0c5460; margin-bottom: 0.5rem;">💡 Sandbox Testing</h5>
+                    <p style="color: #0c5460; margin: 0; font-size: 0.9rem;">
+                        <strong>Test Phone:</strong> 254708374149<br>
+                        <strong>Test PIN:</strong> 174379<br>
+                        <strong>Test Amount:</strong> 1 KES
+                    </p>
+                </div>
+
+                <!-- Payment Instructions -->
+                <div style="background: #fff3cd; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; border-left: 4px solid #ffc107;">
+                    <h4 style="margin-bottom: 1rem; color: #856404;">Payment Instructions</h4>
+                    <ol style="color: #856404; padding-left: 1.5rem; margin: 0; space-y: 0.5rem;">
+                        <li>Enter your M-Pesa registered phone number</li>
+                        <li>Click "Pay with M-Pesa" button</li>
+                        <li>Check your phone for M-Pesa prompt</li>
+                        <li>Enter your M-Pesa PIN to complete payment</li>
+                        <li>Wait for confirmation message</li>
+                    </ol>
+                </div>
+
+                <!-- Security Notice -->
+                <div style="background: #d4edda; padding: 1rem; border-radius: 4px; margin-bottom: 2rem; border-left: 4px solid #28a745;">
+                    <p style="color: #155724; margin: 0; font-size: 0.9rem;">
+                        <strong>Secure Payment:</strong> Your payment is processed securely through M-Pesa. 
+                        We do not store your M-Pesa PIN or sensitive payment information.
+                    </p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button type="submit" class="btn btn-success" style="flex: 2; min-width: 200px;">
+                        💰 Pay with M-Pesa
+                    </button>
+                    <a href="#" onclick="history.back(); return false;" class="btn btn-secondary" style="flex: 1; min-width: 100px;">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+
+            <!-- Help Section -->
+            <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #eee;">
+                <h4 style="margin-bottom: 1rem; color: #2c3e50;">Need Help?</h4>
+                <div style="color: #7f8c8d; font-size: 0.9rem; display: grid; gap: 0.5rem;">
+                    <p><strong>M-Pesa Issues?</strong> Ensure your phone number is registered with M-Pesa and has sufficient funds.</p>
+                    <p><strong>Payment Failed?</strong> Wait a few minutes and try again. If issues persist, contact us.</p>
+                    <p><strong>Confirmation Delay?</strong> It may take a few minutes to receive payment confirmation.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Format phone number input
+    const phoneInput = document.querySelector('input[name="phone_number"]');
+    
+    phoneInput.addEventListener('input', function() {
+        // Remove any non-digit characters
+        this.value = this.value.replace(/\D/g, '');
+        
+        // Auto-format as user types
+        if (this.value.length <= 9 && this.value.startsWith('7')) {
+            this.value = '254' + this.value;
+        } else if (this.value.length === 10 && this.value.startsWith('0')) {
+            this.value = '254' + this.value.substring(1);
+        }
+    });
+    
+    // Add loading state to form submission
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function() {
+        const submitBtn = this.querySelector('button[type="submit"]');
+        submitBtn.innerHTML = '⏳ Processing...';
+        submitBtn.disabled = true;
+    });
+});
+</script>
+
+<style>
+.alert {
+    border: 1px solid transparent;
+    border-radius: 4px;
+}
+
+.alert-success {
+    color: #155724;
+    background-color: #d4edda;
+    border-color: #c3e6cb;
+}
+
+.alert-danger {
+    color: #721c24;
+    background-color: #f8d7da;
+    border-color: #f5c6cb;
+}
+
+.alert-info {
+    color: #0c5460;
+    background-color: #d1ecf1;
+    border-color: #bee5eb;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+    transition: background-color 0.2s;
+}
+
+.btn-success {
+    background-color: #28a745;
+    color: white;
+}
+
+.btn-success:hover {
+    background-color: #218838;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+}
+
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+</style>
+{% endblock %}

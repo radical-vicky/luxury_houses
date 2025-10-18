@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ property.title }} - Villa Agency{% endblock %}
+
+{% block content %}
+<div class="container">
+    <!-- Breadcrumb -->
+    <div style="margin-bottom: 2rem;">
+        <a href="{% url 'property_list' %}" style="color: #3498db; text-decoration: none;">← Back to Properties</a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+        <!-- Main Content -->
+        <div>
+            <!-- Image Gallery -->
+            <div style="background: white; border-radius: 8px; overflow: hidden; margin-bottom: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                {% if property.images.all %}
+                <div style="height: 400px; background: #eee;">
+                    <img src="{{ property.images.first.image.url }}" alt="{{ property.title }}" 
+                         style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                {% if property.images.count > 1 %}
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; padding: 0.5rem;">
+                    {% for image in property.images.all|slice:"1:5" %}
+                    <div style="height: 80px; background: #eee;">
+                        <img src="{{ image.image.url }}" alt="{{ image.caption }}" 
+                             style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% else %}
+                <div style="height: 300px; display: flex; align-items: center; justify-content: center; color: #999;">
+                    No Images Available
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Property Details -->
+            <div style="background: white; padding: 2rem; border-radius: 8px; margin-bottom: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h1 style="margin-bottom: 0.5rem; color: #2c3e50;">{{ property.title }}</h1>
+                <p style="color: #7f8c8d; margin-bottom: 1.5rem; font-size: 1.1rem;">
+                    {{ property.address }}, {{ property.city }}, {{ property.country.name }}
+                </p>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; padding: 1.5rem; background: #f8f9fa; border-radius: 8px;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;"></div>
+                        <div style="font-weight: bold;">{{ property.bedrooms }} Bedrooms</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;"></div>
+                        <div style="font-weight: bold;">{{ property.bathrooms }} Bathrooms</div>
+                    </div>
+                    {% if property.square_feet %}
+                    <div style="text-align: center;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;"></div>
+                        <div style="font-weight: bold;">{{ property.square_feet }} sq ft</div>
+                    </div>
+                    {% endif %}
+                    <div style="text-align: center;">
+                        <div style="font-size: 2rem; margin-bottom: 0.5rem;"></div>
+                        <div style="font-weight: bold;">{{ property.get_property_type_display }}</div>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom: 1rem; color: #2c3e50;">Description</h3>
+                <p style="line-height: 1.8; color: #555; margin-bottom: 2rem;">{{ property.description }}</p>
+
+                {% if property.amenities.all %}
+                <h3 style="margin-bottom: 1rem; color: #2c3e50;">Amenities</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+                    {% for amenity in property.amenities.all %}
+                    <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; background: #f8f9fa; border-radius: 4px;">
+                        <span>{{ amenity.icon_class|default:"✅" }}</span>
+                        <span>{{ amenity.name }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Reviews Section -->
+            <div style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h3 style="margin-bottom: 1.5rem; color: #2c3e50;">Reviews</h3>
+                
+                {% if average_rating %}
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem;">
+                    <div style="font-size: 2rem; font-weight: bold; color: #f39c12;">
+                        {{ average_rating|floatformat:1 }}
+                    </div>
+                    <div>
+                        <div style="color: #f39c12; font-size: 1.2rem;">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= average_rating %}★{% else %}☆{% endif %}
+                            {% endfor %}
+                        </div>
+                        <div style="color: #7f8c8d;">
+                            Based on {{ reviews.count }} review{{ reviews.count|pluralize }}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if reviews %}
+                <div style="space-y: 1.5rem;">
+                    {% for review in reviews %}
+                    <div style="padding: 1.5rem; border: 1px solid #eee; border-radius: 8px;">
+                        <div style="display: flex; justify-content: between; align-items: start; margin-bottom: 1rem;">
+                            <div>
+                                <div style="font-weight: bold; color: #2c3e50;">{{ review.user.get_full_name|default:review.user.username }}</div>
+                                <div style="color: #f39c12;">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div style="color: #7f8c8d; font-size: 0.9rem;">
+                                {{ review.created_at|date:"M d, Y" }}
+                            </div>
+                        </div>
+                        <p style="color: #555; line-height: 1.6;">{{ review.comment }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 2rem; color: #7f8c8d;">
+                    <p>No reviews yet. Be the first to review this property!</p>
+                </div>
+                {% endif %}
+
+                {% if user.is_authenticated %}
+                <div style="margin-top: 2rem; text-align: center;">
+                    <a href="{% url 'create_review' property.id %}" class="btn btn-primary">
+                        Write a Review
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div>
+            <!-- Booking Card -->
+            <div style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 2rem; position: sticky; top: 2rem;">
+                <div style="text-align: center; margin-bottom: 1.5rem;">
+                    <div style="font-size: 2.5rem; font-weight: bold; color: #27ae60;">
+                        KSh {{ property.price }}
+                    </div>
+                    <div style="color: #7f8c8d;">per {{ property.get_price_period_display }}</div>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: center; gap: 1rem; margin-bottom: 1rem;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem;"></div>
+                            <div>{{ property.bedrooms }} Bed</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem;"></div>
+                            <div>{{ property.bathrooms }} Bath</div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if user.is_authenticated %}
+                <a href="{% url 'create_booking' property.id %}" class="btn btn-success" style="width: 100%; text-align: center; margin-bottom: 1rem;">
+                    Book This Property
+                </a>
+                {% else %}
+                <a href="{% url 'account_login' %}?next={{ request.path }}" class="btn btn-primary" style="width: 100%; text-align: center; margin-bottom: 1rem;">
+                    Login to Book
+                </a>
+                {% endif %}
+
+                <form method="post" action="{% url 'toggle_favorite' property.id %}" style="margin-bottom: 1rem;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary" style="width: 100%;">
+                        {% if is_favorited %} Remove from Favorites{% else %}♡ Add to Favorites{% endif %}
+                    </button>
+                </form>
+
+                <a href="{% url 'contact' %}?property={{ property.id }}" class="btn" style="width: 100%; text-align: center;">
+                     Contact Agent
+                </a>
+            </div>
+
+            <!-- Agent Information -->
+            <div style="background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                <h4 style="margin-bottom: 1rem; color: #2c3e50;">Property Agent</h4>
+                <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                    <div style="width: 50px; height: 50px; background: #3498db; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+                        {{ property.agent.get_full_name|default:property.agent.username|first|upper }}
+                    </div>
+                    <div>
+                        <div style="font-weight: bold;">{{ property.agent.get_full_name|default:property.agent.username }}</div>
+                        <div style="color: #7f8c8d; font-size: 0.9rem;">Licensed Agent</div>
+                    </div>
+                </div>
+                <a href="{% url 'contact' %}?property={{ property.id }}" class="btn" style="width: 100%; text-align: center;">
+                    Contact Agent
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Properties -->
+    {% if related_properties %}
+    <div style="margin-top: 3rem;">
+        <h2 style="margin-bottom: 1.5rem; color: #2c3e50;">Similar Properties</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+            {% for property in related_properties %}
+            <div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                {% if property.get_primary_image %}
+                <div style="height: 150px;">
+                    <img src="{{ property.get_primary_image.url }}" alt="{{ property.title }}" 
+                         style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                {% endif %}
+                <div style="padding: 1rem;">
+                    <h4 style="margin-bottom: 0.5rem;">
+                        <a href="{% url 'property_detail' property.id %}" style="color: #2c3e50; text-decoration: none;">
+                            {{ property.title }}
+                        </a>
+                    </h4>
+                    <p style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                        {{ property.city }}, {{ property.country.name }}
+                    </p>
+                    <div style="display: flex; justify-content: between; align-items: center;">
+                        <span style="font-weight: bold; color: #27ae60;">KSh {{ property.price }}</span>
+                        <a href="{% url 'property_detail' property.id %}" class="btn" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">
+                            View
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

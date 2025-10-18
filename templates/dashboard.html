@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Villa Agency{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 style="margin-bottom: 2rem; color: #2c3e50;">Welcome, {{ user.get_full_name|default:user.username }}!</h1>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+        <!-- Bookings Card -->
+        <div style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">📋</div>
+            <h3 style="color: #2c3e50; margin-bottom: 0.5rem;">My Bookings</h3>
+            <div style="font-size: 2rem; font-weight: bold; color: #3498db; margin-bottom: 1rem;">
+                {{ bookings_count }}
+            </div>
+            <a href="{% url 'user_bookings' %}" class="btn btn-primary">View Bookings</a>
+        </div>
+        
+        <!-- Favorites Card -->
+        <div style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">❤️</div>
+            <h3 style="color: #2c3e50; margin-bottom: 0.5rem;">Favorites</h3>
+            <div style="font-size: 2rem; font-weight: bold; color: #e74c3c; margin-bottom: 1rem;">
+                {{ favorites_count }}
+            </div>
+            <a href="{% url 'favorite_properties' %}" class="btn btn-primary">View Favorites</a>
+        </div>
+        
+        <!-- Reviews Card -->
+        <div style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;"></div>
+            <h3 style="color: #2c3e50; margin-bottom: 0.5rem;">My Reviews</h3>
+            <div style="font-size: 2rem; font-weight: bold; color: #f39c12; margin-bottom: 1rem;">
+                {{ reviews_count }}
+            </div>
+            <a href="{% url 'property_list' %}" class="btn btn-primary">Write Review</a>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <h2 style="margin-bottom: 1.5rem; color: #2c3e50;">Quick Actions</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <a href="{% url 'property_list' %}" class="btn btn-primary" style="text-align: center;">
+                🏠 Browse Properties
+            </a>
+            <a href="{% url 'user_bookings' %}" class="btn btn-success" style="text-align: center;">
+                📋 Manage Bookings
+            </a>
+            <a href="{% url 'favorite_properties' %}" class="btn" style="text-align: center;">
+                 View Favorites
+            </a>
+            <a href="{% url 'contact' %}" class="btn btn-secondary" style="text-align: center;">
+                 Contact Support
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

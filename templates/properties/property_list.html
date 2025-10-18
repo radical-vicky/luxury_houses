@@ -1,0 +1,585 @@
+{% extends 'base.html' %}
+
+{% block title %}Available Properties - Villa Agency{% endblock %}
+
+{% block content %}
+<style>
+    /* Additional Styles for Properties Page */
+    .properties-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+    
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .page-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+    
+    .page-subtitle {
+        color: var(--lightpurple);
+        font-size: 1.1rem;
+    }
+    
+    .search-form {
+        display: flex;
+        gap: 0.5rem;
+        min-width: 300px;
+    }
+    
+    .search-input {
+        flex: 1;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        font-size: 1rem;
+        background: white;
+    }
+    
+    .search-input:focus {
+        outline: none;
+        border-color: var(--secondary);
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+    }
+    
+    .filters-section {
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        border: 1px solid var(--border);
+    }
+    
+    .filters-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--dark);
+    }
+    
+    .filters-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .filter-label {
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        color: var(--dark);
+        font-size: 0.9rem;
+    }
+    
+    .filter-select,
+    .filter-input {
+        padding: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 0.9rem;
+        background: white;
+    }
+    
+    .filter-select:focus,
+    .filter-input:focus {
+        outline: none;
+        border-color: var(--secondary);
+    }
+    
+    .filter-buttons {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: flex-end;
+    }
+    
+    .properties-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+    
+    .property-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        transition: all 0.3s ease;
+        border: 1px solid var(--border);
+    }
+    
+    .property-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    
+    .property-image {
+        height: 250px;
+        background: #f8f9fa;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .property-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+    
+    .property-card:hover .property-image img {
+        transform: scale(1.05);
+    }
+    
+    .featured-badge {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        background: linear-gradient(135deg, var(--secondary), var(--primary));
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .favorite-button {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: rgba(255,255,255,0.9);
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+    
+    .favorite-button:hover {
+        transform: scale(1.1);
+        background: white;
+    }
+    
+    .favorite-button.favorited {
+        color: #e74c3c;
+    }
+    
+    .property-content {
+        padding: 1.5rem;
+    }
+    
+    .property-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--dark);
+    }
+    
+    .property-title a {
+        color: inherit;
+        text-decoration: none;
+    }
+    
+    .property-title a:hover {
+        color: var(--secondary);
+    }
+    
+    .property-location {
+        color: var(--lightpurple);
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .property-price {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--secondary);
+        margin-bottom: 1rem;
+    }
+    
+    .property-features {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        color: var(--lightpurple);
+        font-size: 0.9rem;
+    }
+    
+    .property-features span {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    
+    .property-description {
+        color: #666;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+    
+    .property-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+    
+    .action-button {
+        flex: 1;
+        padding: 0.75rem 1rem;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .btn-primary {
+        background: var(--secondary);
+        color: white;
+    }
+    
+    .btn-primary:hover {
+        background: #2980b9;
+        transform: translateY(-2px);
+    }
+    
+    .btn-success {
+        background: var(--success);
+        color: white;
+    }
+    
+    .btn-success:hover {
+        background: #219653;
+        transform: translateY(-2px);
+    }
+    
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 3rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+    
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+    
+    .empty-title {
+        font-size: 1.5rem;
+        color: var(--dark);
+        margin-bottom: 0.5rem;
+    }
+    
+    .empty-text {
+        color: var(--lightpurple);
+        margin-bottom: 1.5rem;
+    }
+    
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 2rem;
+    }
+    
+    .page-link {
+        padding: 0.5rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        text-decoration: none;
+        color: var(--dark);
+        transition: all 0.3s ease;
+    }
+    
+    .page-link:hover {
+        background: var(--secondary);
+        color: white;
+        border-color: var(--secondary);
+    }
+    
+    .page-link.current {
+        background: var(--secondary);
+        color: white;
+        border-color: var(--secondary);
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .properties-container {
+            padding: 1rem;
+        }
+        
+        .page-header {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .search-form {
+            min-width: auto;
+        }
+        
+        .filters-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .properties-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .property-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="properties-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Available Properties</h1>
+            <p class="page-subtitle">Discover your perfect luxury retreat</p>
+        </div>
+        
+        <!-- Search Form -->
+        <form method="get" action="{% url 'search_properties' %}" class="search-form">
+            <input type="text" name="q" placeholder="Search properties..." value="{{ request.GET.q }}" 
+                   class="search-input">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-section">
+        <h3 class="filters-title">Refine Your Search</h3>
+        <form method="get">
+            <div class="filters-grid">
+                <!-- Property Type -->
+                <div class="filter-group">
+                    <label class="filter-label">Property Type</label>
+                    <select name="property_type" class="filter-select">
+                        <option value="">All Types</option>
+                        <option value="villa" {% if request.GET.property_type == 'villa' %}selected{% endif %}>Villa</option>
+                        <option value="apartment" {% if request.GET.property_type == 'apartment' %}selected{% endif %}>Apartment</option>
+                        <option value="house" {% if request.GET.property_type == 'house' %}selected{% endif %}>House</option>
+                        <option value="condo" {% if request.GET.property_type == 'condo' %}selected{% endif %}>Condominium</option>
+                    </select>
+                </div>
+                
+                <!-- City -->
+                <div class="filter-group">
+                    <label class="filter-label">City</label>
+                    <select name="city" class="filter-select">
+                        <option value="">All Cities</option>
+                        {% for city in cities %}
+                        <option value="{{ city }}" {% if request.GET.city == city %}selected{% endif %}>{{ city }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <!-- Min Price -->
+                <div class="filter-group">
+                    <label class="filter-label">Min Price</label>
+                    <input type="number" name="min_price" placeholder="Min price" value="{{ request.GET.min_price }}"
+                           class="filter-input">
+                </div>
+                
+                <!-- Max Price -->
+                <div class="filter-group">
+                    <label class="filter-label">Max Price</label>
+                    <input type="number" name="max_price" placeholder="Max price" value="{{ request.GET.max_price }}"
+                           class="filter-input">
+                </div>
+            </div>
+            
+            <!-- Filter Buttons -->
+            <div class="filter-buttons">
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+                <a href="{% url 'property_list' %}" class="btn btn-secondary">Clear</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Properties Grid -->
+    <div class="properties-grid">
+        {% for property in properties %}
+        <div class="property-card">
+            <!-- Property Image -->
+            <div class="property-image">
+                {% if property.get_primary_image %}
+                <img src="{{ property.get_primary_image.url }}" alt="{{ property.title }}">
+                {% else %}
+                <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: linear-gradient(135deg, #74b9ff, #0984e3); color: white; font-size: 3rem;">
+                    🏠
+                </div>
+                {% endif %}
+                
+                {% if property.featured %}
+                <div class="featured-badge">Featured</div>
+                {% endif %}
+                
+                {% if user.is_authenticated %}
+                <form method="post" action="{% url 'toggle_favorite' property.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="favorite-button {% if property in user.favorites.all %}favorited{% endif %}">
+                        {% if property in user.favorites.all %}♥{% else %}♡{% endif %}
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            
+            <!-- Property Details -->
+            <div class="property-content">
+                <h3 class="property-title">
+                    <a href="{% url 'property_detail' property.id %}">
+                        {{ property.title }}
+                    </a>
+                </h3>
+                
+                <p class="property-location">
+                    📍 {{ property.city }}, {{ property.country.name }}
+                </p>
+                
+                <div class="property-price">
+                    KSh {{ property.price }}
+                    <small style="color: #7f8c8d; font-size: 0.9rem;">/ {{ property.get_price_period_display }}</small>
+                </div>
+                
+                <div class="property-features">
+                    <span>🛏️ {{ property.bedrooms }} Bed</span>
+                    <span>🚿 {{ property.bathrooms }} Bath</span>
+                    {% if property.square_feet %}
+                    <span>📐 {{ property.square_feet }} sq ft</span>
+                    {% endif %}
+                </div>
+                
+                <p class="property-description">
+                    {{ property.description|truncatewords:20 }}
+                </p>
+                
+                <div class="property-actions">
+                    <a href="{% url 'property_detail' property.id %}" class="action-button btn-primary">
+                        View Details
+                    </a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'create_booking' property.id %}" class="action-button btn-success">
+                        Book Now
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-icon">🏡</div>
+            <h3 class="empty-title">No properties found</h3>
+            <p class="empty-text">Try adjusting your filters or search terms to find your dream property.</p>
+            <a href="{% url 'property_list' %}" class="btn btn-primary">View All Properties</a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if properties.has_other_pages %}
+    <div class="pagination">
+        {% if properties.has_previous %}
+        <a href="?page={{ properties.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" 
+           class="page-link">Previous</a>
+        {% endif %}
+        
+        {% for i in properties.paginator.page_range %}
+            {% if properties.number == i %}
+            <span class="page-link current">{{ i }}</span>
+            {% else %}
+            <a href="?page={{ i }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" 
+               class="page-link">{{ i }}</a>
+            {% endif %}
+        {% endfor %}
+        
+        {% if properties.has_next %}
+        <a href="?page={{ properties.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" 
+           class="page-link">Next</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Add interactive features
+    document.addEventListener('DOMContentLoaded', function() {
+        // Smooth hover effects
+        const cards = document.querySelectorAll('.property-card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-8px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Favorite button animation
+        const favoriteButtons = document.querySelectorAll('.favorite-button');
+        favoriteButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const form = this.closest('form');
+                
+                // Add loading state
+                this.style.opacity = '0.7';
+                this.style.pointerEvents = 'none';
+                
+                // Submit form after animation
+                setTimeout(() => {
+                    form.submit();
+                }, 300);
+            });
+        });
+
+        // Filter form submission with loading state
+        const filterForm = document.querySelector('.filters-section form');
+        if (filterForm) {
+            filterForm.addEventListener('submit', function() {
+                const submitButton = this.querySelector('button[type="submit"]');
+                if (submitButton) {
+                    submitButton.textContent = 'Applying...';
+                    submitButton.disabled = true;
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

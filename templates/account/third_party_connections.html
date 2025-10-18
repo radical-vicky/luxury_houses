@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}Third Party Connections - GitHub AI Editor{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Header -->
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-bold text-white mb-2">Third Party Connections</h1>
+        <p class="text-binance-gray-400">Manage your connected accounts and API integrations</p>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-binance-gray-800 border border-binance-gray-700 rounded-xl p-6 text-center card-hover">
+            <div class="text-2xl font-bold text-binance-yellow mb-2">{{ repos_count }}</div>
+            <div class="text-sm text-binance-gray-300">Repositories</div>
+        </div>
+        <div class="bg-binance-gray-800 border border-binance-gray-700 rounded-xl p-6 text-center card-hover">
+            <div class="text-2xl font-bold mb-2">
+                {% if has_github %}
+                    <span class="text-green-400">Connected</span>
+                {% else %}
+                    <span class="text-binance-gray-400">Not Connected</span>
+                {% endif %}
+            </div>
+            <div class="text-sm text-binance-gray-300">GitHub Status</div>
+        </div>
+        <div class="bg-binance-gray-800 border border-binance-gray-700 rounded-xl p-6 text-center card-hover">
+            <div class="text-2xl font-bold text-purple-400 mb-2">Active</div>
+            <div class="text-sm text-binance-gray-300">AI Service</div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="bg-binance-gray-800 border border-binance-gray-700 rounded-xl overflow-hidden card-hover">
+        <!-- Tabs -->
+        <div class="border-b border-binance-gray-700">
+            <nav class="flex -mb-px">
+                <a href="/accounts/social/connections/" 
+                   class="py-4 px-6 text-center border-b-2 border-transparent text-sm font-medium text-binance-gray-400 hover:text-white hover:border-binance-gray-500 transition-colors">
+                    <div class="flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        </svg>
+                        Social Accounts
+                    </div>
+                </a>
+                <a href="/accounts/3rdparty/" 
+                   class="py-4 px-6 text-center border-b-2 border-binance-yellow text-sm font-medium text-binance-yellow">
+                    <div class="flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        API Connections
+                    </div>
+                </a>
+                <a href="/accounts/email/" 
+                   class="py-4 px-6 text-center border-b-2 border-transparent text-sm font-medium text-binance-gray-400 hover:text-white hover:border-binance-gray-500 transition-colors">
+                    <div class="flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                        </svg>
+                        Email Settings
+                    </div>
+                </a>
+            </nav>
+        </div>
+
+        <div class="p-6">
+            <!-- GitHub API Connection Card -->
+            <div class="bg-binance-gray-900 border border-binance-gray-700 rounded-xl p-6 mb-6 card-hover">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gray-800 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 0C4.477 0 0 4.484 0 10.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0110 4.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.942.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0020 10.017C20 4.484 15.522 0 10 0z" clip-rule="evenodd"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-white">GitHub API Connection</h3>
+                            <p class="text-binance-gray-400 text-sm">Access your repositories and perform AI analysis</p>
+                        </div>
+                    </div>
+                    <div>
+                        {% if has_github and token_valid and token_active %}
+                        <span class="status-connected inline-flex items-center px-3 py-1 rounded-full text-sm font-medium">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                            </svg>
+                            Connected & Active
+                        </span>
+                        {% elif has_github and token_valid %}
+                        <span class="status-warning inline-flex items-center px-3 py-1 rounded-full text-sm font-medium">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                            </svg>
+                            Connected (Token Issue)
+                        </span>
+                        {% elif has_github %}
+                        <span class="status-error inline-flex items-center px-3 py-1 rounded-full text-sm font-medium">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                            </svg>
+                            Token Missing
+                        </span>
+                        {% else %}
+                        <span class="status-disconnected inline-flex items-center px-3 py-1 rounded-full text-sm font-medium">
+                            Not Connected
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="border-t border-binance-gray-700 pt-4 mt-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                        <div>
+                            <h4 class="text-sm font-medium text-binance-gray-300 mb-3">Permissions</h4>
+                            <ul class="text-sm text-binance-gray-400 space-y-2">
+                                <li class="flex items-center">
+                                    <svg class="w-4 h-4 text-green-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Read repository data
+                                </li>
+                                <li class="flex items-center">
+                                    <svg class="w-4 h-4 text-green-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Access user information
+                                </li>
+                                <li class="flex items-center">
+                                    <svg class="w-4 h-4 text-green-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Read organization data
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-medium text-binance-gray-300 mb-3">Connection Status</h4>
+                            <div class="text-sm text-binance-gray-400 space-y-2">
+                                <div class="flex justify-between">
+                                    <span>Account:</span>
+                                    <span class="font-medium text-white">
+                                        {% if has_github %}Connected{% else %}Not Connected{% endif %}
+                                    </span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Token Status:</span>
+                                    <span class="font-medium text-white">
+                                        {% if token_valid %}Valid{% else %}Invalid/Missing{% endif %}
+                                    </span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>API Access:</span>
+                                    <span class="font-medium text-white">
+                                        {% if token_active %}Active{% else %}Inactive{% endif %}
+                                    </span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Repositories:</span>
+                                    <span class="font-medium text-binance-yellow">{{ repos_count }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-3">
+                        {% if not has_github %}
+                        <a href="/accounts/github/login/" 
+                           class="btn-primary inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg">
+                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 0C4.477 0 0 4.484 0 10.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0110 4.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.942.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0020 10.017C20 4.484 15.522 0 10 0z" clip-rule="evenodd"/>
+                            </svg>
+                            Connect GitHub
+                        </a>
+                        {% elif has_github and not token_valid %}
+                        <a href="/accounts/github/login/?process=connect" 
+                           class="status-warning inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                            </svg>
+                            Reconnect GitHub
+                        </a>
+                        {% else %}
+                        <a href="/accounts/social/connections/" 
+                           class="btn-secondary inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            </svg>
+                            Manage Connection
+                        </a>
+                        {% endif %}
+                        
+                        <a href="{% url 'dashboard:import_github_repos' %}" 
+                           class="btn-secondary inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                            </svg>
+                            Import Repositories
+                        </a>
+                        
+                        <a href="{% url 'dashboard:dashboard' %}" 
+                           class="btn-secondary inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                            </svg>
+                            Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Service Connection Card -->
+            <div class="bg-binance-gray-900 border border-binance-gray-700 rounded-xl p-6 card-hover">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-purple-900/30 rounded-lg flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-white">DeepSeek AI Service</h3>
+                            <p class="text-binance-gray-400 text-sm">AI-powered code analysis and suggestions</p>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="status-connected inline-flex items-center px-3 py-1 rounded-full text-sm font-medium">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                            </svg>
+                            Integrated
+                        </span>
+                    </div>
+                </div>
+
+                <div class="border-t border-binance-gray-700 pt-4 mt-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                        <div>
+                            <h4 class="text-sm font-medium text-binance-gray-300 mb-3">AI Capabilities</h4>
+                            <ul class="text-sm text-binance-gray-400 space-y-2">
+                                <li class="flex items-center">
+                                    <svg class="w-4 h-4 text-purple-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Code quality analysis
+                                </li>
+                                <li class="flex items-center">
+                                    <svg class="w-4 h-4 text-purple-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Bug detection and suggestions
+                                </li>
+                                <li class="flex items-center">
+                                    <svg class="w-4 h-4 text-purple-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Performance optimization tips
+                                </li>
+                                <li class="flex items-center">
+                                    <svg class="w-4 h-4 text-purple-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Documentation suggestions
+                                </li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-medium text-binance-gray-300 mb-3">Service Status</h4>
+                            <div class="text-sm text-binance-gray-400 space-y-2">
+                                <div class="flex justify-between">
+                                    <span>Status:</span>
+                                    <span class="font-medium text-green-400">Operational</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Response Time:</span>
+                                    <span class="font-medium text-white">&lt; 2s</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Uptime:</span>
+                                    <span class="font-medium text-white">99.9%</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Version:</span>
+                                    <span class="font-medium text-white">v2.1.0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-900/20 border border-blue-600 rounded-lg p-4">
+                        <div class="flex">
+                            <svg class="w-5 h-5 text-blue-400 mr-3 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                            </svg>
+                            <div>
+                                <h4 class="text-sm font-medium text-blue-300">AI Service Status</h4>
+                                <p class="text-sm text-blue-400 mt-1">
+                                    The DeepSeek AI service is fully integrated and ready to analyze your code. 
+                                    No additional configuration or API keys are required for basic features.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Section -->
+    <div class="mt-8 bg-binance-gray-800 border border-binance-gray-700 rounded-xl p-6 card-hover">
+        <h3 class="text-lg font-semibold text-white mb-4">Connection Help & Support</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-binance-gray-400">
+            <div>
+                <h4 class="font-medium text-binance-gray-300 mb-3">GitHub Connection Issues</h4>
+                <ul class="space-y-2">
+                    <li class="flex items-start">
+                        <svg class="w-4 h-4 text-blue-400 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                        </svg>
+                        Ensure you grant all requested permissions during connection
+                    </li>
+                    <li class="flex items-start">
+                        <svg class="w-4 h-4 text-blue-400 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                        </svg>
+                        Reconnect if token becomes invalid or expires
+                    </li>
+                    <li class="flex items-start">
+                        <svg class="w-4 h-4 text-blue-400 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                        </svg>
+                        Check your GitHub account security settings
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-medium text-binance-gray-300 mb-3">AI Service Information</h4>
+                <ul class="space-y-2">
+                    <li class="flex items-start">
+                        <svg class="w-4 h-4 text-purple-400 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                        </svg>
+                        No API key required for basic analysis features
+                    </li>
+                    <li class="flex items-start">
+                        <svg class="w-4 h-4 text-purple-400 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                        </svg>
+                        Advanced features may require additional configuration
+                    </li>
+                    <li class="flex items-start">
+                        <svg class="w-4 h-4 text-purple-400 mr-2 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                        </svg>
+                        Contact support for enterprise features
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
